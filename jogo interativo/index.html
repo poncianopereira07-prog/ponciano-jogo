@@ -1,0 +1,177 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jogo da Mira</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #222;
+      color: #eee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #gameArea {
+      position: relative;
+      width: 600px;
+      height: 400px;
+      background: #333;
+      border-radius: 10px;
+      box-shadow: 0 0 15px #00ff99;
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+
+    #target {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background: red;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 10px #ff4444;
+      transition: top 0.3s ease, left 0.3s ease;
+    }
+
+    #scoreboard {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    #startBtn {
+      background: #00ff99;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1.1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      color: #222;
+      font-weight: bold;
+      box-shadow: 0 0 8px #00ff99;
+      transition: background 0.3s ease;
+    }
+
+    #startBtn:hover {
+      background: #00cc77;
+    }
+
+    #timer {
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+    }
+
+    #gameOverMessage {
+      font-size: 1.5rem;
+      color: #ff4444;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Jogo da Mira</h1>
+
+  <div id="scoreboard">Pontos: 0</div>
+  <div id="timer">Tempo: 30s</div>
+
+  <div id="gameArea">
+    <div id="target" style="display:none;"></div>
+  </div>
+
+  <button id="startBtn">Iniciar Jogo</button>
+
+  <div id="gameOverMessage"></div>
+
+  <script>
+    const target = document.getElementById('target');
+    const gameArea = document.getElementById('gameArea');
+    const scoreboard = document.getElementById('scoreboard');
+    const timerDisplay = document.getElementById('timer');
+    const startBtn = document.getElementById('startBtn');
+    const gameOverMessage = document.getElementById('gameOverMessage');
+
+    let score = 0;
+    let timeLeft = 30;
+    let gameInterval;
+    let timerInterval;
+
+    // Função para mover o alvo para uma posição aleatória dentro do gameArea
+    function moveTarget() {
+      const maxX = gameArea.clientWidth - target.clientWidth;
+      const maxY = gameArea.clientHeight - target.clientHeight;
+
+      const randomX = Math.floor(Math.random() * maxX);
+      const randomY = Math.floor(Math.random() * maxY);
+
+      target.style.left = randomX + 'px';
+      target.style.top = randomY + 'px';
+    }
+
+    // Função para atualizar o placar
+    function updateScore() {
+      scoreboard.textContent = 'Pontos: ' + score;
+    }
+
+    // Função para atualizar o timer na tela
+    function updateTimer() {
+      timerDisplay.textContent = 'Tempo: ' + timeLeft + 's';
+    }
+
+    // Função para terminar o jogo
+    function endGame() {
+      clearInterval(gameInterval);
+      clearInterval(timerInterval);
+      target.style.display = 'none';
+      startBtn.disabled = false;
+      gameOverMessage.textContent = 'Fim de jogo! Sua pontuação final é: ' + score;
+    }
+
+    // Quando o alvo for clicado
+    target.addEventListener('click', () => {
+      score++;
+      updateScore();
+      moveTarget();
+    });
+
+    // Função para iniciar o jogo
+    function startGame() {
+      score = 0;
+      timeLeft = 30;
+      updateScore();
+      updateTimer();
+      gameOverMessage.textContent = '';
+      startBtn.disabled = true;
+      target.style.display = 'block';
+      moveTarget();
+
+      // Move o alvo a cada 800ms para uma nova posição
+      gameInterval = setInterval(moveTarget, 900);
+
+      // Contagem regressiva do tempo
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    startBtn.addEventListener('click', startGame);
+  </script>
+</body>
+</html>
